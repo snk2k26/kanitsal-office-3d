@@ -213,7 +213,7 @@ body.tab-hidden *{animation-play-state:paused!important}
 .row-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .row-num{text-align:right;white-space:nowrap}.row-num strong{display:block;font-size:15px;color:var(--brass)}.row-num span{font-size:10.5px;color:var(--ok)}
 .tag{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;margin-right:5px}
-.tag.ag{background:var(--brass-soft);color:var(--brass)}.tag.en{background:rgba(78,214,210,0.16);color:var(--teal)}.tag.tr{background:rgba(217,98,59,0.2);color:#ffaa8d}
+.tag.ag{background:var(--brass-soft);color:var(--brass)}.tag.en{background:rgba(78,214,210,0.16);color:var(--teal)}.tag.tr{background:rgba(217,98,59,0.2);color:#ffaa8d}.tag.tr_long{background:rgba(240,168,76,0.22);color:#ffd58c}
 .relay-bar{display:flex;gap:5px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--line)}
 .status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
 .st-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
@@ -848,25 +848,31 @@ function renderInboxSheet(body) {
 
 function renderYtSheet(body) {
   const vids = state.yt_live?.videos || [];
-  const items = (state.yt_trends?.items || []).filter(x => x.tag === (activeYtTab === 'en' ? 'EN' : 'TR'));
+  const tagMap = { en: 'EN', tr: 'TR', tr_long: 'TR_LONG' };
+  const items = (state.yt_trends?.items || []).filter(x => x.tag === (tagMap[activeYtTab] || 'EN'));
   body.innerHTML = `<div class="sheet-head"><h2>🌍 YouTube &amp; Global Radar</h2><div class="actions">
     <button class="btn sm ${activeYtTab==='mine'?'brass':''}" id="yt-m">Videolarım</button>
     <button class="btn sm ${activeYtTab==='en'?'brass':''}" id="yt-e">Global EN</button>
-    <button class="btn sm ${activeYtTab==='tr'?'brass':''}" id="yt-t">TR Trend</button>
+    <button class="btn sm ${activeYtTab==='tr'?'brass':''}" id="yt-t">TR Shorts</button>
+    <button class="btn sm ${activeYtTab==='tr_long'?'brass':''}" id="yt-l">TR Uzun→Shorts</button>
     <button class="btn sm" id="yt-sy">🔄</button><button class="btn sm" id="yt-sc">🌍 Tara</button>
     <button class="btn sm" onclick="openSheet('none')">✕</button>
   </div></div><div class="list">${activeYtTab==='mine'
     ? vids.map(v => `<div class="row-item"><div><a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a><div class="row-meta">${v.likes} beğ (%${v.likeRate}) · ${v.comments} yor · ${Math.round(v.ageHours)} sa</div></div><div class="row-num"><strong>${v.views.toLocaleString('tr-TR')}</strong><span>${v.deltaViews>0?'+'+v.deltaViews+' yeni':'izlenme'}</span></div></div>`).join('') || '<p style="color:var(--muted)">Veri yok</p>'
-    : items.map((it, i) => `<div class="row-item"><div><span class="tag ${it.tag==='EN'?'en':'tr'}">${it.tag}</span><a href="${esc(it.url)}" target="_blank">${esc(it.title)}</a><div class="row-meta">${esc(it.channel)}</div><button class="btn sm acc" style="margin-top:6px" data-ad="${i}">💡 22–26 sn Uyarla</button></div><div class="row-num"><strong>${(it.views||0).toLocaleString('tr-TR')}</strong><span>izlenme</span></div></div>`).join('') || '<p style="color:var(--muted)">Tara butonuna bas</p>'
+    : items.map((it, i) => `<div class="row-item"><div><span class="tag ${it.tag==='EN'?'en':it.tag==='TR_LONG'?'tr_long':'tr'}">${it.tag==='TR_LONG'?'TR UZUN'+(it.durMin?' · '+it.durMin+' dk':''):it.tag}</span><a href="${esc(it.url)}" target="_blank">${esc(it.title)}</a><div class="row-meta">${esc(it.channel)}</div><button class="btn sm acc" style="margin-top:6px" data-ad="${i}">${it.tag==='TR_LONG'?'⚡ 22–26 sn Shorts\'a Sıkıştır':'💡 22–26 sn Uyarla'}</button></div><div class="row-num"><strong>${(it.views||0).toLocaleString('tr-TR')}</strong><span>izlenme</span></div></div>`).join('') || '<p style="color:var(--muted)">Tara butonuna bas (TR uzun + Shorts + EN tarar)</p>'
   }</div>`;
   $('yt-m').onclick = () => { activeYtTab = 'mine'; renderYtSheet(body); };
   $('yt-e').onclick = () => { activeYtTab = 'en'; renderYtSheet(body); };
   $('yt-t').onclick = () => { activeYtTab = 'tr'; renderYtSheet(body); };
+  $('yt-l').onclick = () => { activeYtTab = 'tr_long'; renderYtSheet(body); };
   $('yt-sy').onclick = async () => { toast('🔄 YT çekiliyor...'); await api('/api/yt/sync', { method:'POST' }); await refreshState(); renderYtSheet(body); };
-  $('yt-sc').onclick = async () => { toast('🌍 Taranıyor...'); await api('/api/yt/trends', { method:'POST' }); await refreshState(); renderYtSheet(body); };
+  $('yt-sc').onclick = async () => { toast('🌍 EN + TR Shorts + TR Uzun taranıyor...'); await api('/api/yt/trends', { method:'POST' }); await refreshState(); renderYtSheet(body); };
   body.querySelectorAll('button[data-ad]').forEach(b => b.onclick = async () => {
     const it = items[+b.dataset.ad]; openSheet('none'); window.openRoom('hunter');
-    await sendToAgent('hunter', `Şu gerçek [${it.tag}] trend Short'u @kanitsalarsiv için 22-26 sn Türkçe 0.0 sn görsel çelişki kancasına ve loop bitişe uyarla:\n"${it.title}" (${it.channel}, ${it.views} izlenme)`);
+    const promptMsg = it.tag === 'TR_LONG'
+      ? `Şu tutmuş UZUN Türkçe tarih videosunu (${it.durMin ? it.durMin + ' dk, ' : ''}${it.views.toLocaleString('tr-TR')} izl) ÖZETLEME — içindeki en çarpıcı tek çelişkiyi/sahneyi çıkarıp @kanitsalarsiv için 22-26 sn Türkçe Cold-Open Shorts kancası + 'Peki niye?' kırılması + loop kapanış öner:\n"${it.title}" (${it.channel})`
+      : `Şu gerçek [${it.tag}] trend Short'u @kanitsalarsiv için 22-26 sn Türkçe 0.0 sn görsel çelişki kancasına ve loop bitişe uyarla:\n"${it.title}" (${it.channel}, ${it.views} izlenme)`;
+    await sendToAgent('hunter', promptMsg);
   });
 }
 

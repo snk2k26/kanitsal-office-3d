@@ -82,35 +82,35 @@ body{display:flex;flex-direction:column}
   background:radial-gradient(circle at 50% 25%, #32241b 0%, #1d1510 70%, #140e0a 100%);
 }
 .star-frame{
-  position:relative;width:100%;max-width:1120px;aspect-ratio:16 / 9;margin:0 auto;
+  position:relative;width:100%;max-width:min(1020px, calc((100vh - 208px) * 16 / 9));aspect-ratio:16 / 9;margin:0 auto;
   border-radius:14px;overflow:hidden;border:3px solid #594132;
   box-shadow:0 20px 52px rgba(0,0,0,0.62);
   background:url("https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/office_bg.webp") center/100% 100% no-repeat;
   image-rendering:pixelated;flex-shrink:0;
 }
 .star-prop{position:absolute;pointer-events:none;image-rendering:pixelated}
-.star-desk{left:7.8%;top:43%;width:21.5%;z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.35))}
-.star-sofa{left:45%;top:18%;width:18.5%;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.28))}
+.star-desk{left:7.5%;top:37%;width:21%;z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.35))}
+.star-sofa{left:46%;top:22%;width:16%;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.28))}
 
-/* Floating Live YouTube Screen inside Star Office */
+/* Floating Live YouTube Screen inside Star Office (solid opaque, replaces top-right sign cleanly) */
 .star-tv{
-  position:absolute;left:71.8%;top:3%;width:26.2%;z-index:6;cursor:pointer;
-  background:rgba(20,16,13,0.92);border:2px solid var(--brass);border-radius:10px;
-  padding:7px 10px;box-shadow:0 8px 22px rgba(0,0,0,0.55);font-family:system-ui,sans-serif;
+  position:absolute;left:71.6%;top:2.2%;width:26.2%;z-index:6;cursor:pointer;
+  background:#17110d;border:2px solid var(--brass);border-radius:10px;
+  padding:7px 10px;box-shadow:0 8px 22px rgba(0,0,0,0.65);font-family:system-ui,sans-serif;
   image-rendering:auto;
 }
 .star-tv-head{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:800;color:var(--teal);letter-spacing:.5px}
-.star-tv-kpis{display:flex;gap:12px;margin:3px 0 2px}
+.star-tv-kpis{display:flex;gap:14px;margin:3px 0 2px}
 .star-tv-kpis div strong{display:block;font-size:15px;color:var(--brass);line-height:1.1}
 .star-tv-kpis div span{font-size:8.5px;color:var(--muted)}
 .star-tv-last{font-size:9.6px;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Rule Sign Badge (Bottom-Left) */
+/* Rule Sign Badge (Bottom-Center open floor) */
 .star-rules{
-  position:absolute;left:2%;bottom:3%;z-index:5;cursor:pointer;
-  background:rgba(24,18,14,0.88);border:1.5px solid rgba(242,181,92,0.6);border-radius:9px;
-  padding:5px 9px;font-size:9.8px;color:#f5e5cc;line-height:1.35;image-rendering:auto;
-  box-shadow:0 6px 18px rgba(0,0,0,0.45);
+  position:absolute;left:41.5%;bottom:2.8%;z-index:5;cursor:pointer;
+  background:#18120e;border:1.5px solid rgba(242,181,92,0.72);border-radius:9px;
+  padding:5px 10px;font-size:9.6px;color:#f5e5cc;line-height:1.35;image-rendering:auto;
+  box-shadow:0 6px 18px rgba(0,0,0,0.5);
 }
 .star-rules strong{color:var(--brass);display:block;font-size:9.4px;letter-spacing:.4px}
 
@@ -314,32 +314,32 @@ body.tab-hidden *{animation-play-state:paused!important}
       • 22–26 sn Loop · Temiz Altyazı
     </div>
 
-    <!-- 5 Pixel Agents placed inside the Star Office rooms -->
-    <div class="agent-pin" id="node-writer" style="left:18.5%;top:50%" onclick="openRoom('writer')">
+    <!-- 5 Pixel Agents placed cleanly on open room floor zones (zero furniture/wall overlap) -->
+    <div class="agent-pin" id="node-writer" style="left:11.5%;top:80%" onclick="openRoom('writer')">
       <div class="ap-bubble" id="bb-writer">22–26 sn loop + Eleven v4</div>
       <div class="ap-sprite" style="background-image:url('https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/guest_role_1.png')"></div>
       <div class="ap-card"><span class="ap-dot"></span>Senarist <span class="ap-st" id="st-writer">Hazır</span></div>
     </div>
 
-    <div class="agent-pin" id="node-verifier" style="left:31%;top:66%" onclick="openRoom('verifier')">
+    <div class="agent-pin" id="node-verifier" style="left:26.5%;top:80%" onclick="openRoom('verifier')">
       <div class="ap-bubble" id="bb-verifier">Wikipedia TR/EN kontrol</div>
       <div class="ap-sprite" style="background-image:url('https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/guest_role_2.png')"></div>
       <div class="ap-card"><span class="ap-dot"></span>Doğrulayıcı <span class="ap-st" id="st-verifier">Hazır</span></div>
     </div>
 
-    <div class="agent-pin" id="node-hunter" style="left:50%;top:55%" onclick="openRoom('hunter')">
+    <div class="agent-pin" id="node-hunter" style="left:48.5%;top:55%" onclick="openRoom('hunter')">
       <div class="ap-bubble" id="bb-hunter">Tekrarsız konu &amp; kanca</div>
       <div class="ap-sprite" style="background-image:url('https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/guest_role_3.png')"></div>
       <div class="ap-card"><span class="ap-dot"></span>Konu Avcısı <span class="ap-st" id="st-hunter">Hazır</span></div>
     </div>
 
-    <div class="agent-pin" id="node-analyst" style="left:63%;top:62%" onclick="openRoom('analyst')">
+    <div class="agent-pin" id="node-analyst" style="left:60%;top:62%" onclick="openRoom('analyst')">
       <div class="ap-bubble" id="bb-analyst">Canlı YT &amp; trend teşhisi</div>
       <div class="ap-sprite" style="background-image:url('https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/guest_role_4.png')"></div>
       <div class="ap-card"><span class="ap-dot"></span>Analizci <span class="ap-st" id="st-analyst">Hazır</span></div>
     </div>
 
-    <div class="agent-pin" id="node-packager" style="left:82%;top:46%" onclick="openRoom('packager')">
+    <div class="agent-pin" id="node-packager" style="left:82.5%;top:38.5%" onclick="openRoom('packager')">
       <div class="ap-bubble" id="bb-packager">3 Flow + 3 Çizim + #shorts</div>
       <div class="ap-sprite" style="background-image:url('https://cdn.jsdelivr.net/gh/ringhyacinth/Star-Office-UI@master/frontend/guest_role_5.png')"></div>
       <div class="ap-card"><span class="ap-dot"></span>Paketleme <span class="ap-st" id="st-packager">Hazır</span></div>

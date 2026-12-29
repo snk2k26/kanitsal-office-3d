@@ -2208,13 +2208,22 @@ if (new URLSearchParams(location.search).has('full')) { stage.classList.add('max
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stage.classList.contains('max')) { stage.classList.remove('max'); syncFs(); } });
 
 let last = performance.now();
-const FRAME_MS = 1000 / 30 - 2;
+const FRAME_MS = 1000 / 10 - 2;
+window.__kaPaused = false;
 function loop(now){
-  if (now - last < FRAME_MS) { requestAnimationFrame(loop); return; }
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (document.hidden || window.__kaPaused) {
+    last = now;
+    setTimeout(() => requestAnimationFrame(loop), 400);
+    return;
+  }
+  if (now - last < FRAME_MS) {
+    setTimeout(() => requestAnimationFrame(loop), Math.max(8, FRAME_MS - (now - last)));
+    return;
+  }
+  const dt = Math.min(.12, (now - last) / 1000); last = now;
   update(dt);
   render();
-  requestAnimationFrame(loop);
+  setTimeout(() => requestAnimationFrame(loop), 75);
 }
 requestAnimationFrame(loop);
 setInterval(() => { const d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }, 1000);
@@ -2578,6 +2587,7 @@ if (location.port === '4399') window.__officeRouteAudit = () => ({
     <button class="ka-btn" onclick="kaOpenSheet('mem')">⚙ Ayar · Telegram · Yasak</button>
     <button class="ka-btn amber" onclick="kaRunBriefing()">🌅 Brifing</button>
     <button class="ka-btn" onclick="kaSyncYt()">🔄 YT Çek</button>
+    <button class="ka-btn" id="ka-pause-btn" onclick="window.__kaPaused=!window.__kaPaused;this.textContent=window.__kaPaused?'▶ Devam':'⏸ Fan Kıs';if(!window.__kaPaused)window.dispatchEvent(new Event('resize'));">⏸ Fan Kıs</button>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
     <span class="ka-stats" id="ka-stats">@kanitsalarsiv</span>
